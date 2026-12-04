@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гобой · Справочник аппликатур</title>
+<meta name="description" content="Аппликатуры гобоя: русские названия нот, выбор диапазона и тональности. Работает без интернета.">
+<link rel="stylesheet" href="style.css">
+<script src="data.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="header-inner"><a class="brand" href="index.html"><span class="brand-symbol" aria-hidden="true">♮</span> ДУХОВЫЕ<span class="brand-divider"></span><span class="brand-sub">Личный справочник</span></a><span class="offline">Работает без интернета</span></div></header>
+<main>
+<div class="intro"><div><p class="eyebrow">ГОБОЙ / ОСНОВНЫЕ АППЛИКАТУРЫ</p><h1>Каждая нота — под рукой.</h1><p class="lead">Выберите диапазон и тональность.<br>Оставьте перед собой только то, что играете сейчас.</p></div><div class="intro-note"><span>си♭ малой — фа третьей</span><strong>32 ноты <span>·</span> 55 аппликатур</strong><small>По таблицам The Woodwind Fingering Guide</small></div></div>
+<section class="filters" aria-label="Настройки таблицы">
+<div class="filters-top"><h2>Настройте свою таблицу</h2><button id="reset" class="text-button">Сбросить фильтры</button></div>
+<div class="controls"><div class="range-control"><span class="field-title">Диапазон нот</span><div class="range-inputs"><label><span>От</span><select id="from" aria-label="Нижняя нота диапазона"></select></label><span class="dash">—</span><label><span>До</span><select id="to" aria-label="Верхняя нота диапазона"></select></label></div></div><label class="key-control"><span class="field-title">Тональность</span><select id="key"></select></label><label id="minor-field" hidden><span class="field-title">Вид минора</span><select id="minor"><option value="natural">Натуральный</option><option value="harmonic">Гармонический</option><option value="melodic">Мелодический вверх</option></select></label></div>
+<div class="presets"><span>Быстрый выбор</span><button data-range="58,89">Весь диапазон</button><button data-range="58,72">Нижний регистр</button><button data-range="73,84">Средний регистр</button><button data-range="85,89">Верхний регистр</button></div>
+<div id="scale-info" class="scale-info" hidden></div>
+</section>
+<section class="results" aria-labelledby="result-title"><div class="results-top"><div><h2 id="result-title">Таблица аппликатур <span id="count"></span></h2><p id="summary" aria-live="polite"></p></div><div class="table-actions"><div class="view-switch" role="group" aria-label="Вид таблицы"><button id="view-list" type="button" aria-pressed="false">Список</button><button id="view-grid" type="button" aria-pressed="true">Сетка</button></div><label class="toggle"><input id="all-variants" type="checkbox"> Все варианты</label><button id="print" class="print-button">Печать</button></div></div>
+<div class="legend"><span><i class="closed"></i> Закрыто</span><span><i class="open"></i> Открыто</span><span><i class="half"></i> Полуотверстие</span><span class="legend-text">1, 2, 3 — пальцы · I, II — октавные клапаны · | — разделитель рук</span></div>
+<div class="table-head" aria-hidden="true"><span>НОТА</span><span>НОТНАЯ ЗАПИСЬ</span><span>АППЛИКАТУРА</span><span></span></div>
+<div id="notes"></div><div id="empty" hidden><h3>В этом диапазоне нет нот выбранной гаммы</h3><p>Расширьте диапазон или выберите другую тональность.</p><button id="empty-reset">Показать все звуки</button></div>
+</section>
+<aside class="help"><strong>Как читать таблицу</strong><p>В каждой карточке показана первая аппликатура из источника. Примечания доступны по наведению, фокусу или нажатию на значок ⓘ. Числа в скобках у тональностей — знаки при ключе. Раскройте «Ещё варианты», чтобы увидеть остальные. Названия нот учитывают выбранную тональность; оригинальные нотные рисунки сохраняют написание источника. Мелодический минор при движении вниз совпадает с натуральным.</p></aside>
+<footer><p>Рисунки и аппликатуры: <a href="https://www.wfg.woodwind.org/oboe/ob_bas_1.html" target="_blank" rel="noreferrer">The Woodwind Fingering Guide</a><br>© 1998–2005 Timothy Reichard · <a href="https://www.wfg.woodwind.org/oboe/ob_bas_2.html" target="_blank" rel="noreferrer">Второй раздел</a> · <a href="https://www.wfg.woodwind.org/oboe/ob_bas_3.html" target="_blank" rel="noreferrer">Третий раздел</a></p><span>Локальный справочник · Гобой</span></footer>
+</main>
+</body></html>
