@@ -15,20 +15,21 @@
 .note-tooltip{display:none;position:absolute;bottom:calc(100% + 8px);right:0;width:240px;max-width:calc(100vw - 40px);padding:11px 13px;background:#172a38;color:white;font-size:.875rem;line-height:1.55;border-radius:7px;box-shadow:0 4px 18px #172a3826;z-index:5;white-space:normal}
 .annotation:hover .note-tooltip,.annotation:focus-within .note-tooltip,.annotation:has([aria-expanded="true"]) .note-tooltip{display:block}
 .grid-view .table-head{display:none}
-.grid-view #notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+main:has(.grid-view){max-width:1800px}
+.grid-view #notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));gap:12px;align-items:start}
 .grid-view .note{border:1px solid var(--line);border-radius:10px;min-width:0}
-.grid-view .note-main{grid-template-columns:minmax(0,1fr) 120px;gap:12px;padding:20px;min-height:180px}
+.grid-view .note-main{grid-template-columns:minmax(0,1fr) 110px;gap:8px 10px;padding:14px;min-height:164px}
 .grid-view .staff{justify-content:end}
 .grid-view .note-main>.fingering{grid-column:1;align-self:center}
 .grid-view .note-main>.annotation,.grid-view .note-main>.annotation-placeholder{grid-column:2;justify-self:end}
 .grid-view .variant{grid-template-columns:minmax(0,1fr) 28px;gap:12px}
-.grid-view details{margin-left:20px;margin-right:20px}
+.grid-view details{margin-left:14px;margin-right:14px}
 .grid-view .note-name{font-size:1.5rem}
 @media(max-width:850px){.results-top{flex-wrap:wrap}.table-actions{gap:10px}.table-head span:nth-child(3){display:block}}
 @media(max-width:580px){
  .table-actions{justify-content:space-between;gap:10px}.view-switch button{padding:9px 10px}.toggle{font-size:.8rem;gap:5px}.print-button{font-size:.8rem;padding:9px}
  .note-main{grid-template-columns:minmax(0,1fr) 115px}.note-main>.annotation,.note-main>.annotation-placeholder{grid-column:2;grid-row:2;justify-self:end}
- .grid-view #notes{gap:8px}.grid-view .note-main{padding:12px 10px;grid-template-columns:minmax(0,1fr);gap:10px;min-height:255px;align-content:start}
+ .grid-view #notes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid-view .note-main{padding:12px 10px;grid-template-columns:minmax(0,1fr);gap:10px;min-height:235px;align-content:start}
  .grid-view .note-name{font-size:1.3rem}.grid-view .octave{font-size:.75rem}.grid-view .enharmonic{font-size:.75rem}
  .grid-view .staff{grid-column:1;justify-content:start;min-height:60px}
  .grid-view .note-main>.fingering{grid-column:1;min-width:0}
@@ -41,7 +42,9 @@
  .grid-view .note:nth-child(even) .note-tooltip{right:0;left:auto}
  .variant{grid-template-columns:minmax(0,1fr) 28px}
 }
+@media(max-width:359px){.grid-view #notes{grid-template-columns:minmax(0,1fr)}}
 @media print{
+ main:has(.grid-view){max-width:none}
  .annotation,.annotation-placeholder{display:none!important}.table-head,.note-main{grid-template-columns:1fr 115px 1.2fr}.table-head span:last-child{display:none}
  .grid-view #notes{display:block;columns:2;column-gap:12px}.grid-view .note{margin-bottom:12px;break-inside:avoid}
  .grid-view .note-main{grid-template-columns:1fr 110px;padding:12px;min-height:150px}.grid-view .note-main>.fingering{grid-column:1/3}
