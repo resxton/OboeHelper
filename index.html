@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Гобой · Справочник аппликатур</title>
 <meta name="description" content="Аппликатуры гобоя: русские названия нот, выбор диапазона и тональности. Работает без интернета.">
-<link rel="stylesheet" href="style.css">
-<script src="data.js" defer></script><script src="app.js" defer></script>
+<link rel="stylesheet" href="style.css?v=staff-range-2">
+<script src="data.js" defer></script><script src="app.js?v=staff-range-2" defer></script>
 </head>
 <body>
 <header><div class="header-inner"><a class="brand" href="index.html"><span class="brand-symbol" aria-hidden="true">♮</span> ДУХОВЫЕ<span class="brand-divider"></span><span class="brand-sub">Личный справочник</span></a><span class="offline">Работает без интернета</span></div></header>
@@ -13,7 +13,12 @@
 <div class="intro"><div><p class="eyebrow">ГОБОЙ / ОСНОВНЫЕ АППЛИКАТУРЫ</p><h1>Каждая нота — под рукой.</h1><p class="lead">Выберите диапазон и тональность.<br>Оставьте перед собой только то, что играете сейчас.</p></div><div class="intro-note"><span>си♭ малой — фа третьей</span><strong>32 ноты <span>·</span> 55 аппликатур</strong><small>По таблицам The Woodwind Fingering Guide</small></div></div>
 <section class="filters" aria-label="Настройки таблицы">
 <div class="filters-top"><h2>Настройте свою таблицу</h2><button id="reset" class="text-button">Сбросить фильтры</button></div>
-<div class="controls"><div class="range-control"><span class="field-title">Диапазон нот</span><div class="range-inputs"><label><span>От</span><select id="from" aria-label="Нижняя нота диапазона"></select></label><span class="dash">—</span><label><span>До</span><select id="to" aria-label="Верхняя нота диапазона"></select></label></div></div><label class="key-control"><span class="field-title">Тональность</span><select id="key"></select></label><label id="minor-field" hidden><span class="field-title">Вид минора</span><select id="minor"><option value="natural">Натуральный</option><option value="harmonic">Гармонический</option><option value="melodic">Мелодический вверх</option></select></label></div>
+<div class="staff-range" aria-labelledby="range-title">
+<div class="staff-range-top"><div><h3 id="range-title">Диапазон на нотном стане</h3><p id="range-help">Перетаскивайте границы или нажимайте на ноты</p></div><div class="range-inputs"><label><span>От</span><select id="from" aria-label="Нижняя нота диапазона"></select></label><span class="dash">—</span><label><span>До</span><select id="to" aria-label="Верхняя нота диапазона"></select></label></div></div>
+<svg id="range-staff" role="group" xmlns="http://www.w3.org/2000/svg" height="236" aria-labelledby="range-title" aria-describedby="range-help"><title>Выбор диапазона нот гобоя</title><g id="range-backdrop" aria-hidden="true"></g><g id="range-noteheads" aria-hidden="true"></g><g id="range-from" data-bound="from" class="range-handle" role="slider" tabindex="0" aria-label="Нижняя нота диапазона" aria-orientation="horizontal"></g><g id="range-to" data-bound="to" class="range-handle" role="slider" tabindex="0" aria-label="Верхняя нота диапазона" aria-orientation="horizontal"></g></svg>
+<p class="range-footnote"><span>Си♭ малой</span><span>Фа третьей</span></p>
+</div>
+<div class="controls tonal-controls"><label class="key-control"><span class="field-title">Тональность</span><select id="key"></select></label><label id="minor-field" hidden><span class="field-title">Вид минора</span><select id="minor"><option value="natural">Натуральный</option><option value="harmonic">Гармонический</option><option value="melodic">Мелодический вверх</option></select></label></div>
 <div class="presets"><span>Быстрый выбор</span><button data-range="58,89">Весь диапазон</button><button data-range="58,72">Нижний регистр</button><button data-range="73,84">Средний регистр</button><button data-range="85,89">Верхний регистр</button></div>
 <div id="scale-info" class="scale-info" hidden></div>
 </section>

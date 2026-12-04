@@ -18,7 +18,7 @@ function spellScale(key,kind='natural'){
  const root=pc(key.tonic),li=LETTERS.indexOf(key.tonic[0]);
  return steps.map((step,i)=>{const index=(li+i)%7;let diff=mod(root+step-PCS[index]);if(diff>6)diff-=12;return LETTERS[index]+(diff>=0?'#'.repeat(diff):'b'.repeat(-diff));});
 }
-for(const el of [$('from'),$('to')])for(const n of NOTES){const opt=document.createElement('option');opt.value=n.midi;opt.textContent=name(n.midi);el.append(opt);}
+for(const el of [$('from'),$('to')])for(const n of NOTES){const opt=document.createElement('option');opt.value=n.midi;opt.textContent=ru(FLAT[mod(n.midi)])+' · '+({3:'малая',4:'1-я октава',5:'2-я октава',6:'3-я октава'})[octave(n.midi,FLAT[mod(n.midi)])];el.append(opt);}
 $('key').add(new Option('Все звуки · хроматический ряд','all'));
 for(const [mode,label] of [['major','Мажор'],['minor','Минор']]){const group=document.createElement('optgroup');group.label=label;KEYS.forEach((k,i)=>{if(k.mode===mode)group.append(new Option(ru(k.tonic)+' '+(mode==='major'?'мажор':'минор')+' ('+signature(k)+')',String(i)));});$('key').append(group);}
 let initial={from:58,to:89,key:'all',minor:'natural',all:false};
@@ -37,12 +37,57 @@ function noteCard(n,scale){const spelling=scale?.find(s=>pc(s)===mod(n.midi))||F
  const more=n.variants.length-1;
  return `<article class="note" aria-label="${name(n.midi,spelling)}" data-midi="${n.midi}"><div class="note-main"><div><h3 class="note-name">${ru(spelling)}</h3><span class="octave">${OCTAVES[octave(n.midi,spelling)]}</span>${alt}</div><div class="staff">${n.staff.replace(/alt="[^"]*"/,'alt="Нотная запись из исходной таблицы"')}</div>${fingering(n.variants[0])}${annotation(n.variants[0],`hint-${n.midi}-0`)}</div>${more?`<details ${$('all-variants').checked?'open':''}><summary>Ещё варианты · ${more}</summary>${n.variants.slice(1).map((v,i)=>`<div class="variant"><div><div class="variant-number">Вариант ${i+2}</div>${fingering(v)}</div>${annotation(v,`hint-${n.midi}-${i+1}`)}</div>`).join('')}</details>`:''}</article>`;
 }
+// The staff uses written pitch for vertical placement and semitones for horizontal selection.
+let rangeScale=null,rangeDrag=null;
+const RANGE_MIN=58,RANGE_MAX=89;
+function rangeGeometry(){const width=$('range-staff').getBoundingClientRect().width;return {width,left:Math.min(62,width*.13),right:width-25};}
+function rangeX(midi,geometry=rangeGeometry()){return geometry.left+(midi-RANGE_MIN)/(RANGE_MAX-RANGE_MIN)*(geometry.right-geometry.left);}
+function staffPitch(midi){const spelling=FLAT[mod(midi)],writtenOctave=octave(midi,spelling);return {spelling,y:180-((writtenOctave-4)*7+LETTERS.indexOf(spelling[0]))*7};}
+function ledgerLines(x,y){let lines='';for(let line=180;line<=y;line+=14)lines+=`<line x1="${x-10}" x2="${x+10}" y1="${line}" y2="${line}"/>`;for(let line=96;line>=y;line-=14)lines+=`<line x1="${x-10}" x2="${x+10}" y1="${line}" y2="${line}"/>`;return lines;}
+function updateRange(bound,midi){const other=Number($(bound==='from'?'to':'from').value);const value=bound==='from'?Math.min(other,Math.max(RANGE_MIN,midi)):Math.max(other,Math.min(RANGE_MAX,midi));if(Number($(bound).value)!==value){$(bound).value=value;render();}}
+function drawRangeStaff(scale=rangeScale){
+ rangeScale=scale;
+ const svg=$('range-staff'),geometry=rangeGeometry(),{width}=geometry;
+ if(!width)return;
+ const from=Number($('from').value),to=Number($('to').value),x1=rangeX(from,geometry),x2=rangeX(to,geometry),compact=width<620;
+ svg.setAttribute('viewBox',`0 0 ${width} 236`);
+ $('range-backdrop').innerHTML=`<rect class="range-window" x="${x1-10}" y="40" width="${Math.max(20,x2-x1+20)}" height="165" rx="9"/>`+[110,124,138,152,166].map(y=>`<line class="range-staff-line" x1="12" x2="${width-12}" y1="${y}" y2="${y}"/>`).join('')+`<text class="range-clef" x="9" y="169">𝄞</text>`;
+ $('range-noteheads').innerHTML=NOTES.map(n=>{
+  const {spelling,y}=staffPitch(n.midi),x=rangeX(n.midi,geometry),inRange=n.midi>=from&&n.midi<=to,inScale=!scale||scale.some(s=>pc(s)===mod(n.midi)),accidental=spelling.slice(1);
+  const visible=!compact||!accidental||n.midi===from||n.midi===to;
+  return `<g class="range-note ${inRange&&inScale?'in-range':''} ${!visible?'compact-accidental':''}" data-midi="${n.midi}"><title>${name(n.midi)}</title><rect class="range-note-hit" x="${x-(geometry.right-geometry.left)/62}" y="44" width="${(geometry.right-geometry.left)/31}" height="158"/>${ledgerLines(x,y)}${!compact&&accidental?`<text class="range-accidental" x="${x-14}" y="${y+5}">♭</text>`:''}<ellipse cx="${x}" cy="${y}" rx="${compact?3.3:4.5}" ry="3" transform="rotate(-20 ${x} ${y})"/></g>`;
+ }).join('');
+ for(const bound of ['from','to']){
+  const midi=Number($(bound).value),handle=$('range-'+bound),{y,spelling}=staffPitch(midi),x=rangeX(midi,geometry),gripX=x+(from===to?(bound==='from'?-12:12):0),stemDown=y<138,stemX=x+(stemDown?-6:6);
+  handle.setAttribute('aria-valuemin',bound==='from'?RANGE_MIN:from);handle.setAttribute('aria-valuemax',bound==='from'?to:RANGE_MAX);handle.setAttribute('aria-valuenow',midi);handle.setAttribute('aria-valuetext',name(midi));
+  handle.innerHTML=`<title>${bound==='from'?'От':'До'}: ${name(midi)}. Используйте стрелки для точного выбора.</title><line class="range-boundary" x1="${x}" x2="${x}" y1="40" y2="200"/><g class="selected-note">${ledgerLines(x,y)}<circle class="range-note-halo" cx="${x}" cy="${y}" r="13"/><ellipse cx="${x}" cy="${y}" rx="7" ry="4.7" transform="rotate(-20 ${x} ${y})"/><line class="range-stem" x1="${stemX}" x2="${stemX}" y1="${y}" y2="${y+(stemDown?30:-30)}"/>${spelling.length>1?`<text class="range-accidental selected-accidental" x="${x-19}" y="${y+6}">♭</text>`:''}</g><rect class="range-grip-hit" x="${gripX-20}" y="194" width="40" height="40" rx="20"/><circle class="range-grip" cx="${gripX}" cy="214" r="11"/><text class="range-grip-label" x="${gripX}" y="218">${bound==='from'?'от':'до'}</text>`;
+ }
+}
+function setupRangeStaff(){
+ const svg=$('range-staff');
+ const midiAt=(event,offset=0)=>{const point=svg.createSVGPoint();point.x=event.clientX-offset;point.y=event.clientY;const local=point.matrixTransform(svg.getScreenCTM().inverse()),g=rangeGeometry();return Math.max(RANGE_MIN,Math.min(RANGE_MAX,Math.round(RANGE_MIN+(local.x-g.left)/(g.right-g.left)*(RANGE_MAX-RANGE_MIN))));};
+ svg.addEventListener('pointerdown',event=>{
+  if(event.button!==0)return;
+  const midi=midiAt(event),from=Number($('from').value),to=Number($('to').value),bound=event.target.closest('[data-bound]')?.dataset.bound||(Math.abs(midi-from)<=Math.abs(midi-to)?'from':'to');
+  const handle=!!event.target.closest('[data-bound]');
+  rangeDrag={bound,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,isTouch:event.pointerType==='touch',handle,moved:false,offset:handle?event.clientX-svg.getBoundingClientRect().left-rangeX(Number($(bound).value)):0};
+  if(!rangeDrag.isTouch||rangeDrag.handle){svg.setPointerCapture(event.pointerId);event.preventDefault();$('range-'+bound).focus({preventScroll:true});if(!handle)updateRange(bound,midi);}
+ });
+ svg.addEventListener('pointermove',event=>{if(!rangeDrag||event.pointerId!==rangeDrag.pointerId)return;const dx=Math.abs(event.clientX-rangeDrag.startX),dy=Math.abs(event.clientY-rangeDrag.startY);if(rangeDrag.isTouch&&!rangeDrag.handle){if(dy>8&&dy>dx){rangeDrag=null;return;}if(dx>6){rangeDrag.moved=true;svg.setPointerCapture(event.pointerId);}}if(!rangeDrag.isTouch||rangeDrag.handle||rangeDrag.moved)updateRange(rangeDrag.bound,midiAt(event,rangeDrag.offset));});
+ svg.addEventListener('pointerup',event=>{if(!rangeDrag||event.pointerId!==rangeDrag.pointerId)return;if(rangeDrag.isTouch&&!rangeDrag.handle&&!rangeDrag.moved)updateRange(rangeDrag.bound,midiAt(event));if(svg.hasPointerCapture(event.pointerId))svg.releasePointerCapture(event.pointerId);rangeDrag=null;});
+ svg.addEventListener('pointercancel',()=>{rangeDrag=null;});
+ svg.addEventListener('lostpointercapture',()=>{rangeDrag=null;});
+ for(const bound of ['from','to'])$('range-'+bound).addEventListener('keydown',event=>{let next=Number($(bound).value);if(['ArrowRight','ArrowUp'].includes(event.key))next++;else if(['ArrowLeft','ArrowDown'].includes(event.key))next--;else if(event.key==='PageUp')next+=12;else if(event.key==='PageDown')next-=12;else if(event.key==='Home')next=RANGE_MIN;else if(event.key==='End')next=RANGE_MAX;else return;event.preventDefault();updateRange(bound,next);});
+ new ResizeObserver(()=>drawRangeStaff()).observe(svg);
+}
+
 function render(){const from=Number($('from').value),to=Number($('to').value),key=$('key').value==='all'?null:KEYS[Number($('key').value)],kind=$('minor').value;
  const scale=key?spellScale(key,kind):null;
  const result=NOTES.filter(n=>n.midi>=from&&n.midi<=to&&(!scale||scale.some(s=>pc(s)===mod(n.midi))));
  $('minor-field').hidden=key?.mode!=='minor';$('scale-info').hidden=!key;
  $('scale-info').innerHTML=scale?'<b>Звуки гаммы</b>'+scale.map(s=>`<span class="scale-note">${ru(s)}</span>`).join(''):'';
  $('count').textContent=result.length+' из 32';
+ drawRangeStaff(scale);
  const keyLabel=key?ru(key.tonic)+' '+(key.mode==='major'?'мажор':{natural:'натуральный минор',harmonic:'гармонический минор',melodic:'мелодический минор (вверх)'}[kind])+' ('+signature(key)+')':'Все звуки';
  $('summary').textContent=name(from)+' — '+name(to)+' · '+keyLabel;
  $('notes').innerHTML=result.map(n=>noteCard(n,scale)).join('');$('empty').hidden=result.length!==0;
@@ -65,4 +110,5 @@ document.addEventListener('click',event=>{const button=event.target.closest('.in
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){document.querySelectorAll('.info-button').forEach(el=>{el.setAttribute('aria-expanded','false');el.blur();});}});
 setLayout(layout);
 $('print').addEventListener('click',()=>window.print());
+setupRangeStaff();
 render();
